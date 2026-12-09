@@ -10,6 +10,7 @@ from services import CourseService
 from student import Student
 from cart_service import CartService
 from course_presenter import CoursePresenter
+from cart_presenter import CartPresenter
 from gui_main import MainWindow
 
 
@@ -24,7 +25,9 @@ def run_app():
         Student("3", "Noa", "cs", is_excellent=True),
     ]}
     window = MainWindow()                                            # View
-    presenter = CoursePresenter(window, service, cart, students)     # Presenter
+    cart_presenter = CartPresenter(window.cart_panel, cart)          # Presenter of the cart panel
+    presenter = CoursePresenter(window, service, cart, students,     # Presenter
+                                on_student_changed=cart_presenter.show_student)
     window.set_presenter(presenter)                                  # View ← Presenter (לדיווח)
     presenter.start()
 

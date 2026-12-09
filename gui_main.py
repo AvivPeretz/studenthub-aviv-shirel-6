@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 from interfaces import CourseRow
 from course_card_widget import CourseCardWidget
 from cart_summary_widget import CartSummaryWidget
+from cart_panel_widget import CartPanelWidget
 
 
 class MainWindow(QMainWindow):
@@ -25,7 +26,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.presenter = None
         self.setWindowTitle("StudentHub - Course Search")
-        self.resize(720, 520)
+        self.resize(960, 560)
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -56,7 +57,13 @@ class MainWindow(QMainWindow):
         scroll.setWidgetResizable(True)
         scroll.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: #f3f5f8; }")
         scroll.setWidget(cards_container)
-        main_layout.addWidget(scroll)
+
+        # STU-601: cards on the left, "My cart" panel on the right
+        self.cart_panel = CartPanelWidget()
+        content_row = QHBoxLayout()
+        content_row.addWidget(scroll, 1)
+        content_row.addWidget(self.cart_panel)
+        main_layout.addLayout(content_row)
         self.cards = {}                              # course_id -> CourseCardWidget
 
         self.student_combo.currentIndexChanged.connect(self._report_selection_changed)
