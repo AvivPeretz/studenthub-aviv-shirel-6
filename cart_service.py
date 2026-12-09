@@ -31,6 +31,15 @@ class CartService:
         self._courses = course_service          # DI: הקטלוג
         self._policy = pricing_policy           # DI: איך בוחרים הנחה (אפשר להזריק אחרת בבדיקה)
         self._carts: dict[str, list[CartItem]] = {}
+        self._listeners = []                    # STU-601: called after every change (Observer)
+
+    def subscribe(self, listener):
+        """Register a function with no args. It runs after every cart change."""
+        self._listeners.append(listener)
+
+    def _notify(self):
+        for listener in self._listeners:
+            listener()
 
     def add(self, student: Student, course_id: str) -> AddResult:
         found = self._find_course(course_id)
@@ -45,6 +54,7 @@ class CartService:
         strategy = self._policy(student, dept)
         final_price = self._courses.calculate_price(strategy, course["price"])
         items.append(CartItem(course_id, course["name"], final_price))
+        self._notify()
         return AddResult.ADDED
 
     def items(self, student: Student) -> list[CartItem]:
