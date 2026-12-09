@@ -29,6 +29,11 @@ def run_app():
     presenter = CoursePresenter(window, service, cart, students,     # Presenter
                                 on_student_changed=cart_presenter.show_student)
     window.set_presenter(presenter)                                  # View ← Presenter (לדיווח)
+
+    # STU-602: the panel reports to its presenter, and the top summary follows any cart change
+    window.cart_panel.removeClicked.connect(cart_presenter.on_remove_clicked)
+    window.cart_panel.clearClicked.connect(cart_presenter.on_clear_clicked)
+    cart.subscribe(presenter.on_cart_changed)
     presenter.start()
 
     window.show()

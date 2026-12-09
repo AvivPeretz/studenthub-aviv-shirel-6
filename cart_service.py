@@ -57,6 +57,24 @@ class CartService:
         self._notify()
         return AddResult.ADDED
 
+    def remove(self, student: Student, course_id: str) -> bool:
+        """STU-602: remove one course. True if it was in the cart."""
+        items = self._carts.get(student.id, [])
+        for item in items:
+            if item.course_id == course_id:
+                items.remove(item)
+                self._notify()
+                return True
+        return False
+
+    def clear(self, student: Student) -> int:
+        """STU-602: empty the cart. Returns how many courses were removed."""
+        count = len(self._carts.get(student.id, []))
+        if count:
+            self._carts[student.id] = []
+            self._notify()
+        return count
+
     def items(self, student: Student) -> list[CartItem]:
         return list(self._carts.get(student.id, []))     # עותק: מבחוץ אי אפשר לשנות את העגלה
 

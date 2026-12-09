@@ -149,3 +149,15 @@ def test_department_change_does_not_report_same_student_again(view, cart):
     view.get_selected_department.return_value = "math"
     presenter.on_selection_changed()                      # still Dana, only the department changed
     assert seen == [STUDENTS["1"]]
+
+
+# --- STU-602: top summary follows cart changes ---
+
+def test_cart_changed_refreshes_summary_for_current_student(presenter, view, cart):
+    cart.items.return_value = [CartItem("202", "DS", 135.0)]
+    cart.total.return_value = 135.0
+
+    presenter.on_cart_changed()
+
+    cart.items.assert_called_with(STUDENTS["1"])
+    view.show_cart_summary.assert_called_once_with(1, "135.00")
