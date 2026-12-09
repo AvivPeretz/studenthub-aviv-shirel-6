@@ -67,6 +67,10 @@ class CoursePresenter:
         self.view.show_card_status(course_id, CART_MESSAGES[result])
         self._refresh_cart_summary(student)
 
+    def on_cart_changed(self):
+        """STU-602: the cart changed somewhere (remove, clear). Update the top summary."""
+        self._refresh_cart_summary(self._current_student())
+
     def _current_student(self) -> Student:
         return self.students[self.view.get_selected_student_id()]
 

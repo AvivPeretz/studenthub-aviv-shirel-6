@@ -31,3 +31,21 @@ class CartPresenter:
         rows = [CartRow(i.course_id, i.name, f"{i.final_price:.2f}") for i in items]
         self.view.show_cart(rows, f"{self.cart.total(self.student):.2f}")
         self.view.set_clear_enabled(True)
+
+    # --- STU-602: remove and clear ---
+    def on_remove_clicked(self, course_id: str):
+        """The panel sent removeClicked. The cart listener redraws the panel."""
+        if self.student is None:
+            return
+        self.cart.remove(self.student, course_id)
+
+    def on_clear_clicked(self):
+        """Ask first. Empty cart: nothing to ask, nothing to do."""
+        if self.student is None:
+            return
+        count = len(self.cart.items(self.student))
+        if count == 0:
+            return
+        noun = "course" if count == 1 else "courses"
+        if self.view.confirm(f"Remove all {count} {noun} from {self.student.name}'s cart?"):
+            self.cart.clear(self.student)
