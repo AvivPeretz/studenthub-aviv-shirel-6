@@ -32,3 +32,21 @@ class ICourseView(Protocol):
     # --- ה-Presenter שואל את המסך מה המשתמש בחר ---
     def get_selected_student_id(self) -> str: ...
     def get_selected_department(self) -> str: ...
+
+
+# --- STU-601 / STU-602: the "My cart" panel contract ---
+# Agreed together before splitting into branches. Both stories code against this.
+
+@dataclass(frozen=True)
+class CartRow:
+    """One cart item, already formatted for the panel."""
+    course_id: str
+    name: str
+    price: str          # "90.00"
+
+
+class ICartView(Protocol):
+    def show_cart(self, rows: list[CartRow], total: str) -> None: ...
+    def show_empty(self, message: str) -> None: ...
+    def set_clear_enabled(self, enabled: bool) -> None: ...
+    def confirm(self, question: str) -> bool: ...     # STU-602
