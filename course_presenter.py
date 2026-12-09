@@ -17,12 +17,17 @@ CART_MESSAGES = {
 
 class CoursePresenter:
     def __init__(self, view: ICourseView, course_service: CourseService,
-                 cart_service: CartService, students: dict[str, Student]):
+                 cart_service: CartService, students: dict[str, Student],
+                 on_student_changed=None):
         # כל התלויות מגיעות מבחוץ (DI). אפשר להזריק Mock במקום כל אחת מהן
         self.view = view
         self.service = course_service
         self.cart = cart_service
         self.students = students            # id -> Student
+        # STU-601: optional callback, app.py connects it to the cart panel.
+        # This presenter does not know who is listening.
+        self.on_student_changed = on_student_changed
+        self._last_student_id = None        # report only a real student change
 
     def start(self):
         """ממלא את המסך בפעם הראשונה."""
@@ -51,6 +56,9 @@ class CoursePresenter:
         self.view.show_courses(rows)
         self.view.show_status(self._status_text(len(rows), dept, student))
         self._refresh_cart_summary(student)          # סטודנט אחר = עגלה אחרת
+        if self.on_student_changed and student.id != self._last_student_id:
+            self.on_student_changed(student)
+        self._last_student_id = student.id
 
     def on_add_clicked(self, course_id: str):
         """כרטיס שידר addClicked, וה-View העביר לכאן."""
