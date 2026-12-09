@@ -123,3 +123,19 @@ def test_switching_student_shows_their_cart(presenter, view, cart):
     presenter.on_selection_changed()
     cart.items.assert_called_with(STUDENTS["3"])
     view.show_cart_summary.assert_called_once_with(0, "0.00")
+
+
+# --- STU-601: tell the cart panel who is selected ---
+
+def test_selection_reports_current_student_to_callback(view, cart):
+    seen = []
+    presenter = CoursePresenter(view, CourseService(db=TEST_DB), cart, STUDENTS,
+                                on_student_changed=seen.append)
+    view.get_selected_student_id.return_value = "3"
+    presenter.on_selection_changed()
+    assert seen == [STUDENTS["3"]]
+
+
+def test_callback_is_optional(presenter, view):
+    presenter.on_selection_changed()      # no callback given, must not fail
+    view.show_courses.assert_called_once()

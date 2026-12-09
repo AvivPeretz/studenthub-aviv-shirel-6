@@ -56,3 +56,21 @@ def test_items_returns_a_copy(cart):
     cart.add(DANA, "101")
     cart.items(DANA).clear()
     assert len(cart.items(DANA)) == 1
+
+
+# --- STU-601: listeners (Observer) ---
+
+def test_listener_called_after_add(cart):
+    calls = []
+    cart.subscribe(lambda: calls.append("changed"))
+    cart.add(DANA, "101")
+    assert calls == ["changed"]
+
+
+def test_listener_not_called_when_nothing_changed(cart):
+    cart.add(DANA, "101")
+    calls = []
+    cart.subscribe(lambda: calls.append("changed"))
+    cart.add(DANA, "101")       # already in cart
+    cart.add(DANA, "999")       # unknown course
+    assert calls == []
