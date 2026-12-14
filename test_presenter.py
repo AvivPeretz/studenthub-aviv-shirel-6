@@ -161,3 +161,13 @@ def test_cart_changed_refreshes_summary_for_current_student(presenter, view, car
 
     cart.items.assert_called_with(STUDENTS["1"])
     view.show_cart_summary.assert_called_once_with(1, "135.00")
+
+
+def test_removed_course_card_loses_added_message(presenter, view, cart):
+    cart.items.return_value = [CartItem("101", "Intro", 90.0), CartItem("202", "DS", 135.0)]
+    presenter.on_selection_changed()
+    cart.items.return_value = [CartItem("202", "DS", 135.0)]    # 101 was removed
+
+    presenter.on_cart_changed()
+
+    view.show_card_status.assert_called_once_with("101", "")
