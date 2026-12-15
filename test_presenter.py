@@ -171,3 +171,32 @@ def test_removed_course_card_loses_added_message(presenter, view, cart):
     presenter.on_cart_changed()
 
     view.show_card_status.assert_called_once_with("101", "")
+
+
+# --- Bonus: "In your cart" on the card ---
+
+def test_cards_of_courses_in_cart_are_marked(presenter, view, cart):
+    cart.items.return_value = [CartItem("101", "Intro", 90.0)]
+    presenter.on_selection_changed()
+    view.set_card_in_cart.assert_any_call("101", True)
+    view.set_card_in_cart.assert_any_call("202", False)
+
+
+def test_switching_student_marks_their_cart(presenter, view, cart):
+    cart.items.side_effect = lambda s: [CartItem("202", "DS", 135.0)] if s.id == "3" else []
+    view.get_selected_student_id.return_value = "3"
+    presenter.on_selection_changed()
+    view.set_card_in_cart.assert_any_call("202", True)
+    view.set_card_in_cart.assert_any_call("101", False)
+
+
+def test_cart_change_updates_card_marks(presenter, view, cart):
+    cart.items.return_value = [CartItem("101", "Intro", 90.0)]
+    presenter.on_selection_changed()
+    view.set_card_in_cart.reset_mock()
+    cart.items.return_value = []                # 101 was removed
+
+    presenter.on_cart_changed()
+
+    view.set_card_in_cart.assert_any_call("101", False)
+    view.set_card_in_cart.assert_any_call("202", False)
