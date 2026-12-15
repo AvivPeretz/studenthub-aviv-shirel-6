@@ -28,6 +28,7 @@ class ICourseView(Protocol):
     def show_status(self, text: str) -> None: ...
     def show_card_status(self, course_id: str, text: str) -> None: ...      # step-4
     def show_cart_summary(self, count: int, total: str) -> None: ...        # step-4
+    def set_card_in_cart(self, course_id: str, in_cart: bool) -> None: ...  # bonus: "In your cart"
 
     # --- ה-Presenter שואל את המסך מה המשתמש בחר ---
     def get_selected_student_id(self) -> str: ...
