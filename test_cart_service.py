@@ -74,3 +74,51 @@ def test_listener_not_called_when_nothing_changed(cart):
     cart.add(DANA, "101")       # already in cart
     cart.add(DANA, "999")       # unknown course
     assert calls == []
+
+
+# --- STU-602: remove and clear ---
+
+def test_remove_course_in_cart(cart):
+    cart.add(DANA, "101")
+    assert cart.remove(DANA, "101") is True
+    assert cart.items(DANA) == []
+
+
+def test_remove_course_not_in_cart(cart):
+    assert cart.remove(DANA, "101") is False
+
+
+def test_remove_only_from_that_student(cart):
+    cart.add(DANA, "101")
+    cart.add(YOSSI, "101")
+    cart.remove(DANA, "101")
+    assert len(cart.items(YOSSI)) == 1
+
+
+def test_clear_returns_how_many_removed(cart):
+    cart.add(YOSSI, "101")
+    cart.add(YOSSI, "901")
+    assert cart.clear(YOSSI) == 2
+    assert cart.items(YOSSI) == []
+
+
+def test_clear_empty_cart_returns_zero(cart):
+    assert cart.clear(DANA) == 0
+
+
+def test_listener_called_after_remove_and_clear(cart):
+    cart.add(YOSSI, "101")
+    cart.add(YOSSI, "901")
+    calls = []
+    cart.subscribe(lambda: calls.append("changed"))
+    cart.remove(YOSSI, "101")
+    cart.clear(YOSSI)
+    assert calls == ["changed", "changed"]
+
+
+def test_listener_not_called_when_nothing_removed(cart):
+    calls = []
+    cart.subscribe(lambda: calls.append("changed"))
+    cart.remove(DANA, "101")
+    cart.clear(DANA)
+    assert calls == []

@@ -1,12 +1,16 @@
 # cart_panel_widget.py - component: the "My cart" panel (STU-601)
 # Implements ICartView (without inheriting, see interfaces.py).
 # Dumb view: it only draws what the presenter gives it. No decisions here.
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 from interfaces import CartRow
 
 
 class CartPanelWidget(QFrame):
+    removeClicked = pyqtSignal(str)     # STU-602: course id of the row
+    clearClicked = pyqtSignal()         # STU-602: the Clear cart button
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedWidth(240)
@@ -26,6 +30,7 @@ class CartPanelWidget(QFrame):
         self.total_label.setStyleSheet("font-weight: bold;")
         self.clear_button = QPushButton("Clear cart")
         self.clear_button.setEnabled(False)
+        self.clear_button.clicked.connect(self.clearClicked.emit)
 
         layout = QVBoxLayout(self)
         layout.addWidget(title)
@@ -51,6 +56,11 @@ class CartPanelWidget(QFrame):
     def set_clear_enabled(self, enabled: bool):
         self.clear_button.setEnabled(enabled)
 
+    def confirm(self, question: str) -> bool:
+        """STU-602: the window asks. The presenter decides when and what to do."""
+        answer = QMessageBox.question(self, "Clear cart", question)
+        return answer == QMessageBox.StandardButton.Yes
+
     # --- drawing helpers ---
     def _make_row(self, row: CartRow) -> QWidget:
         widget = QWidget()
@@ -60,6 +70,11 @@ class CartPanelWidget(QFrame):
         name.setWordWrap(True)
         line.addWidget(name, 1)
         line.addWidget(QLabel(row.price))
+        remove = QPushButton("✕")
+        remove.setFixedWidth(28)
+        remove.setToolTip("Remove from cart")
+        remove.clicked.connect(lambda: self.removeClicked.emit(row.course_id))
+        line.addWidget(remove)
         return widget
 
     def _clear_rows(self):

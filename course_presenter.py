@@ -28,6 +28,7 @@ class CoursePresenter:
         # This presenter does not know who is listening.
         self.on_student_changed = on_student_changed
         self._last_student_id = None        # report only a real student change
+        self._cart_ids: set[str] = set()     # STU-602: what was in the cart at the last refresh
 
     def start(self):
         """ממלא את המסך בפעם הראשונה."""
@@ -67,11 +68,21 @@ class CoursePresenter:
         self.view.show_card_status(course_id, CART_MESSAGES[result])
         self._refresh_cart_summary(student)
 
+    def on_cart_changed(self):
+        """STU-602: the cart changed somewhere (remove, clear). Update the top summary."""
+        student = self._current_student()
+        now_in_cart = {item.course_id for item in self.cart.items(student)}
+        for course_id in self._cart_ids - now_in_cart:
+            self.view.show_card_status(course_id, "")    # removed, so drop "Added to your cart"
+        self._refresh_cart_summary(student)
+
     def _current_student(self) -> Student:
         return self.students[self.view.get_selected_student_id()]
 
     def _refresh_cart_summary(self, student: Student):
-        count = len(self.cart.items(student))
+        items = self.cart.items(student)
+        self._cart_ids = {item.course_id for item in items}
+        count = len(items)
         self.view.show_cart_summary(count, f"{self.cart.total(student):.2f}")
 
     # --- לוגיקת תצוגה (Presentation Logic): גם היא נבדקת ---
