@@ -50,6 +50,11 @@ class CourseCardWidget(QFrame):
         # הלחיצה הפנימית (clicked) הופכת ל-Signal "עסקי" עם נתון: איזה קורס
         self.add_button.clicked.connect(lambda: self.addClicked.emit(self.course_id))
 
+    def set_in_cart(self, in_cart: bool):
+        """Bonus: the presenter says if this course is in the cart. The card only draws it."""
+        self.add_button.setText("In your cart" if in_cart else "Add to cart")
+        self.add_button.setEnabled(not in_cart)
+
     def set_status(self, text: str):
         """מי שמחזיק את הכרטיס מעדכן אותו. הכרטיס לא מחליט מה לכתוב."""
         self.status_label.setText(text)

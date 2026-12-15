@@ -29,6 +29,7 @@ class CoursePresenter:
         self.on_student_changed = on_student_changed
         self._last_student_id = None        # report only a real student change
         self._cart_ids: set[str] = set()     # STU-602: what was in the cart at the last refresh
+        self._shown_ids: list[str] = []      # bonus: courses that have a card on the screen
 
     def start(self):
         """ממלא את המסך בפעם הראשונה."""
@@ -55,8 +56,10 @@ class CoursePresenter:
                 discounted=final_price < course["price"],
             ))
         self.view.show_courses(rows)
+        self._shown_ids = [row.course_id for row in rows]
         self.view.show_status(self._status_text(len(rows), dept, student))
         self._refresh_cart_summary(student)          # סטודנט אחר = עגלה אחרת
+        self._mark_cards_in_cart()
         if self.on_student_changed and student.id != self._last_student_id:
             self.on_student_changed(student)
         self._last_student_id = student.id
@@ -75,6 +78,12 @@ class CoursePresenter:
         for course_id in self._cart_ids - now_in_cart:
             self.view.show_card_status(course_id, "")    # removed, so drop "Added to your cart"
         self._refresh_cart_summary(student)
+        self._mark_cards_in_cart()
+
+    def _mark_cards_in_cart(self):
+        """Bonus: the presenter decides which cards say "In your cart". Uses the last refresh."""
+        for course_id in self._shown_ids:
+            self.view.set_card_in_cart(course_id, course_id in self._cart_ids)
 
     def _current_student(self) -> Student:
         return self.students[self.view.get_selected_student_id()]
