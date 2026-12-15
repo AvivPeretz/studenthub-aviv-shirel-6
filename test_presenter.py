@@ -200,3 +200,18 @@ def test_cart_change_updates_card_marks(presenter, view, cart):
 
     view.set_card_in_cart.assert_any_call("101", False)
     view.set_card_in_cart.assert_any_call("202", False)
+
+
+def test_add_with_real_cart_marks_the_card(view):
+    # real CartService: the add must reach the card through the cart listener
+    service = CourseService(db=TEST_DB)
+    real_cart = CartService(service)
+    presenter = CoursePresenter(view, service, real_cart, STUDENTS)
+    real_cart.subscribe(presenter.on_cart_changed)     # same wiring as app.py
+    presenter.on_selection_changed()
+    view.set_card_in_cart.reset_mock()
+
+    presenter.on_add_clicked("101")
+
+    view.set_card_in_cart.assert_any_call("101", True)
+    view.set_card_in_cart.assert_any_call("202", False)
