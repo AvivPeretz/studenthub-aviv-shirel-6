@@ -121,6 +121,11 @@ class MainWindow(QMainWindow):
         if card:
             card.set_status(text)
 
+    def set_card_in_cart(self, course_id, in_cart):
+        card = self.cards.get(course_id)
+        if card:
+            card.set_in_cart(in_cart)
+
     def show_cart_summary(self, count, total):
         self.cart_summary.update_summary(count, total)
 
